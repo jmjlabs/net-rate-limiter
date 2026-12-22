@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>net-rate-limiter — Multi-Algorithm Quota Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 3 — Networking &amp; Protocols</div>
+      <h1>net-rate-limiter</h1>
+      <p class="subtitle">Lock-striped Token Bucket, Fixed Window, Sliding Window Log, and Sliding Window Counter engines compiled from Go 1.27 to WebAssembly with deterministic virtual-clock controls.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting Go 1.27 WASM...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Algorithm &amp; Virtual Clock</span>
+        <span id="clockDisplay">t = +0ms</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-action="burst">Fire Burst</button>
+        <button type="button" data-action="adv250">+250ms Clock</button>
+        <button type="button" data-action="adv1000">+1000ms Clock</button>
+        <button type="button" data-action="boundary">Edge Boundary Test</button>
+        <button type="button" data-action="evict">Evict Idle Keys</button>
+        <button type="button" data-action="reset">Reset t=0</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="algo">Rate-Limiting Algorithm</label>
+          <select id="algo">
+            <option value="token-bucket" selected>Token Bucket (Continuous Refill)</option>
+            <option value="fixed-window">Fixed Window Counter</option>
+            <option value="sliding-log">Sliding Window Log (Exact)</option>
+            <option value="sliding-counter">Sliding Window Counter (Hybrid)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="windowMs">Window Duration (ms)</label>
+          <input id="windowMs" type="number" min="100" value="1000" />
+        </div>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="limitVal">Window Quota (Limit)</label>
+          <input id="limitVal" type="number" min="1" value="5" />
+        </div>
+        <div class="field-group">
+          <label for="burstVal">Token Bucket Burst</label>
+          <input id="burstVal" type="number" min="1" value="5" />
+        </div>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="clientKey">Partition Key (IP / API Key)</label>
+          <input id="clientKey" type="text" value="key:prod-tenant-01" />
+        </div>
+        <div class="field-group">
+          <label for="reqCount">Requests per Click</label>
+          <input id="reqCount" type="number" min="1" max="30" value="7" />
+        </div>
+      </div>
+
+      <button id="firePrimary" type="button" class="btn-primary">Evaluate Traffic Burst</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Decision Timeline &amp; HTTP 429 Headers</span>
+        <span id="activeAlgo">token-bucket</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for Go WebAssembly runtime...</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Allowed (200)</div>
+          <div id="mAllowed" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Rejected (429)</div>
+          <div id="mRejected" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tracked Keys</div>
+          <div id="mTracked" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Evicted Keys</div>
+          <div id="mEvicted" class="metric-val">0</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/net-rate-limiter">github.com/jmjlabs/net-rate-limiter</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./wasm_exec.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
